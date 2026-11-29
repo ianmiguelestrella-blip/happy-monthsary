@@ -1,0 +1,247 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Monthsary, My Love</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #160d20; color: #fff0ee; font: 1.125rem/1.65 Georgia, serif; }
+.hero { text-align: center; padding: 24px 16px 32px; background: radial-gradient(ellipse at 50% 37%, #512139, #241328 57%, #160d20 88%); }
+h1 { margin: 0; font-size: clamp(2.6rem, 8vw, 5.1rem); line-height: 1.05; font-weight: 400; letter-spacing: -.045em; }
+.dedication { color: #f3bac7; font-style: italic; margin: 0 0 5px; }
+canvas { width: min(100%, 580px); aspect-ratio: 600 / 525; display: block; margin: 0 auto; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+button, .controls a { border-radius: 999px; padding: 10px 17px; border: 1px solid #a56780; color: #ffeff0; background: #32172f; font: 1rem Georgia, serif; text-decoration: none; cursor: pointer; }
+.controls a { background: #f3b5c3; color: #35172b; border-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffd998; outline-offset: 4px; }
+.letter { margin: 0 auto 44px; width: min(calc(100% - 32px), 640px); border: 1px solid #f2b3b8; border-radius: 10px; padding: clamp(22px, 6vw, 52px); background: #fff0e9; color: #48233c; box-shadow: 0 16px 65px #09050f80; }
+.letter h2 { margin: 0; font-weight: 400; font-size: 2rem; }
+.letter p:last-child { margin-bottom: 0; font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-labelledby="greeting">
+<p class="dedication">For my favorite person</p>
+<h1 id="greeting">Happy Monthsary!</h1>
+<canvas role="img" aria-label="A ribbon-tied bouquet of pink, peach, and lavender flowers blooming beneath fireworks"></canvas>
+<div class="controls">
+<a href="#letter">Read my letter</a>
+<button type="button" id="replay">Replay</button>
+<button type="button" id="pause">Pause animation</button>
+</div>
+</section>
+<article class="letter" id="letter">
+<h2>My love,</h2>
+
+<p>Happy monthsary, my Baby! ❤️ I wish I could be there with you right now, holding your hand, giving you flowers, and seeing that beautiful smile of yours in person. Since I can't do all of that today, I made this little something for you, hoping it could bring even a little happiness to your day. I may not be beside you physically, but I hope you can feel how much love I put into making this for you.</p>
+
+<p>One of my favorite things about having you in my life is knowing that I have someone I can share even the smallest parts of my day with. I love telling you random stories, laughing with you over the simplest things, and hearing about everything that happens in your world. Sometimes, even when we're already saying goodnight, I still find myself wanting to tell you one more thing because talking to you never really feels like enough. You have become such a beautiful part of my everyday life, and I wouldn't trade that feeling for anything.</p>
+
+<p>Thank you for being my Nica, my Baby, and the person who makes my days feel a little lighter. Thank you for your patience, your understanding, your laughter, and all the little ways you make me feel loved. I know I am not always perfect, and there are times when I may struggle to express what I feel, but please know that my intentions for you are always genuine. I want to be someone you can lean on, someone who listens without judging, and someone who makes you feel safe enough to be completely yourself.</p>
+
+<p>As we continue our journey together, I hope we never stop choosing each other, even on the days when things aren't easy. I want us to keep growing, learning, and understanding one another. I look forward to the day when we no longer have to say goodnight through a screen, when I can finally hug you after a long day, hold your hand while we walk together, and make memories that we can look back on with the biggest smiles. Until that day comes, I will keep loving you through every message, every call, every little surprise, and every effort I can make to remind you that you are special to me.</p>
+
+<p>Another month with you means another month of being grateful that our paths crossed. I pray that God continues to guide our relationship, keep our hearts patient, and help us love each other in ways that bring us closer to Him. I hope Mama Mary continues to watch over us, especially during the moments when we need a little more understanding and strength. I want our love to be something we nurture with faith, honesty, respect, and genuine care.</p>
+
+<p>Happy monthsary again, my Baby. I hope this little surprise makes you smile and reminds you that somewhere, your Baba is thinking about you and loving you more than these words can ever fully explain. No matter how many months pass, I still feel lucky that it's you. Thank you for being part of my life, for giving me so many reasons to smile, and for making this journey so meaningful. Here's to more months, more memories, more laughter, and more love with you. I love you so much, Nica. Always and always. ❤️</p>
+
+<p>Always yours,<br>Your Baba</p>
+
+</article>
+</main>
+<script>
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const pause = document.querySelector('#pause');
+const replay = document.querySelector('#replay');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let running = !motion.matches;
+let elapsed = running ? 0 : 8;
+let lastTime;
+let frame;
+
+const flowers = [
+  { x: 132, y: 222, size: 0.53, delay: 0.40, middle: '#a261be', tip: '#f0bdf1' },
+  { x: 462, y: 215, size: 0.55, delay: 0.85, middle: '#ba637e', tip: '#ffb7c3' },
+  { x: 224, y: 170, size: 0.57, delay: 0.15, middle: '#d37187', tip: '#ffbec9' },
+  { x: 363, y: 155, size: 0.60, delay: 0.38, middle: '#df8e82', tip: '#ffe0b8' },
+  { x: 181, y: 295, size: 0.51, delay: 1.15, middle: '#dc8c79', tip: '#ffdbab' },
+  { x: 413, y: 285, size: 0.53, delay: 1.35, middle: '#ad73c9', tip: '#f5cbff' },
+  { x: 300, y: 244, size: 0.76, delay: 0.65, middle: '#dd638e', tip: '#ffd1dc' }
+];
+const bursts = [
+  { x: 106, y: 103, phase: 0, color: '255,184,190' },
+  { x: 492, y: 91, phase: 1.2, color: '255,212,145' },
+  { x: 282, y: 55, phase: 2.5, color: '221,174,255' }
+];
+
+function fireworks(t) {
+  for (const { x, y, phase, color } of bursts) {
+    const age = (t + phase) % 4.4;
+    if (age > 2.5) continue;
+    const progress = age / 2.5;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(' + color + ',' + (1 - progress) * .85 + ')';
+    ctx.beginPath();
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI * 2 / 32 + phase;
+      const radius = (25 + (i * 13 % 41)) * (1 - Math.exp(-age * 1.8));
+      const fall = age * age * 4;
+      ctx.moveTo(x + Math.cos(angle) * radius * .81, y + fall + Math.sin(angle) * radius * .81);
+      ctx.lineTo(x + Math.cos(angle) * radius, y + fall + Math.sin(angle) * radius);
+    }
+    ctx.stroke();
+  }
+}
+
+function leaf(x, y, angle, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  const green = ctx.createLinearGradient(0, 0, size, 0);
+  green.addColorStop(0, '#2e6355');
+  green.addColorStop(1, '#a0bc87');
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(size * .45, -size * .45, size, 0);
+  ctx.quadraticCurveTo(size * .45, size * .37, 0, 0);
+  ctx.fillStyle = green;
+  ctx.fill();
+  ctx.restore();
+}
+
+function bloom(x, y, scale, middle, tip, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  for (let ring = 0; ring < 3; ring++) {
+    const count = [11, 9, 7][ring];
+    const length = [109, 77, 48][ring] * (1 + .029 * Math.sin(t * 1.55 + ring));
+    for (let i = 0; i < count; i++) {
+      ctx.save();
+      ctx.rotate(i * Math.PI * 2 / count + ring * .35);
+      const tint = ctx.createLinearGradient(-25, 4, 20, -length);
+      tint.addColorStop(0, '#8d2b56');
+      tint.addColorStop(.52, middle);
+      tint.addColorStop(1, tip);
+      ctx.beginPath();
+      ctx.moveTo(0, 9);
+      ctx.bezierCurveTo(-length * .46, -length * .33, -length * .39, -length, 1, -length);
+      ctx.bezierCurveTo(length * .37, -length, length * .39, -length * .38, 0, 9);
+      ctx.fillStyle = tint;
+      ctx.fill();
+      ctx.strokeStyle = '#ffcfda50';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  const center = ctx.createRadialGradient(-5, -5, 1, 0, 0, 19);
+  center.addColorStop(0, '#fff0ba');
+  center.addColorStop(1, '#bf624d');
+  ctx.beginPath();
+  ctx.arc(0, 0, 19, 0, Math.PI * 2);
+  ctx.fillStyle = center;
+  ctx.fill();
+  for (let i = 0; i < 31; i++) {
+    const a = i * 2.4;
+    const r = Math.sqrt(i) * 2.9;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 1.2, 0, Math.PI * 2);
+    ctx.fillStyle = i % 2 ? '#fff1bb' : '#ac574c';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function draw(t) {
+  ctx.setTransform(canvas.width / 600, 0, 0, canvas.height / 525, 0, 0);
+  ctx.clearRect(0, 0, 600, 525);
+  fireworks(t);
+  const sway = Math.sin(t * 1.35) * 7;
+  for (const flower of flowers) {
+    ctx.beginPath();
+    ctx.moveTo(300 + (300 - flower.x) * .15, 490);
+    ctx.quadraticCurveTo(309, 379, flower.x + sway, flower.y);
+    ctx.strokeStyle = '#769d77';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  for (let i = 0; i < 8; i++) {
+    const left = i % 2 === 0;
+    leaf(300 + (left ? -1 : 1) * (i * 9 + 6), 365 - i * 11, left ? -2.55 : -.62, 65 + (i % 3) * 12);
+  }
+
+  ctx.fillStyle = '#b84f75';
+  for (const direction of [-1, 1]) {
+    ctx.save();
+    ctx.translate(300, 415);
+    ctx.scale(direction, 1);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(28, 1, 52, 12, 44, 54);
+    ctx.lineTo(28, 45);
+    ctx.lineTo(17, 55);
+    ctx.quadraticCurveTo(24, 20, 0, 6);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(53, -49, 76, 13, 24, 14);
+    ctx.quadraticCurveTo(10, 14, 0, 5);
+    ctx.fillStyle = '#eb8fa6';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.ellipse(300, 418, 11, 8, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffc2cd';
+  ctx.fill();
+
+  for (const flower of flowers) {
+    const progress = Math.min(1, Math.max(0, (t - flower.delay) / 1.45));
+    const opening = 1 - (1 - progress) ** 3;
+    bloom(flower.x + sway, flower.y, flower.size * (.12 + .88 * opening), flower.middle, flower.tip, t);
+  }
+}
+
+function animate(now) {
+  if (lastTime !== undefined) elapsed += Math.min(now - lastTime, 50) / 1000;
+  lastTime = now;
+  draw(elapsed);
+  frame = requestAnimationFrame(animate);
+}
+
+function setRunning(value) {
+  running = value;
+  cancelAnimationFrame(frame);
+  lastTime = undefined;
+  pause.textContent = running ? 'Pause animation' : 'Play animation';
+  if (running) frame = requestAnimationFrame(animate);
+}
+
+new ResizeObserver(() => {
+  const ratio = Math.min(devicePixelRatio, 2);
+  canvas.width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+  canvas.height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+  draw(elapsed);
+}).observe(canvas);
+pause.addEventListener('click', () => setRunning(!running));
+replay.addEventListener('click', () => {
+  elapsed = motion.matches ? 8 : 0;
+  draw(elapsed);
+  setRunning(!motion.matches);
+});
+motion.addEventListener('change', () => {
+  if (motion.matches) {
+    elapsed = 8;
+    draw(elapsed);
+  }
+  setRunning(!motion.matches);
+});
+setRunning(running);
+</script>
+</body>
+</html>
